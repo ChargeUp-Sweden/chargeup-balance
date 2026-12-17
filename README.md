@@ -36,6 +36,6 @@ Alla inställningar går att ändra senare, och de finns kvar när du uppdaterar
 
 ## Kontakt
 
-ChargeUp Sweden – https://chargeup.se
+ChargeUp Sweden – https://chargeup-sweden.se
 
 © 2026 Pierre Segerö. Alla rättigheter förbehållna.

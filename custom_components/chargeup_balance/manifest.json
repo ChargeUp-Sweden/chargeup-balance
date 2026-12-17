@@ -15,11 +15,11 @@
   "dependencies": [
     "nordpool"
   ],
-  "documentation": "https://chargeup.se",
+  "documentation": "https://chargeup-sweden.se",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/ChargeUp-Sweden/chargeup-balance/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
