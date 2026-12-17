@@ -1,0 +1,25 @@
+{
+  "domain": "chargeup_balance",
+  "name": "ChargeUp Balance",
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "tuya_local",
+    "homewizard",
+    "mobile_app"
+  ],
+  "codeowners": [
+    "@Swede-Design"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "nordpool"
+  ],
+  "documentation": "https://chargeup.se",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/ChargeUp-Sweden/chargeup-balance/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

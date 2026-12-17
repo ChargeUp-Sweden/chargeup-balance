@@ -1,0 +1,187 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Din laddare och elmätare",
+        "description": "Vi har letat upp din laddare och din elmätare. Stämmer det är det bara att gå vidare.",
+        "data": {
+          "charger_status": "Laddarens status",
+          "charger_current": "Laddarens laddström",
+          "charger_start": "Knapp: starta laddning",
+          "charger_stop": "Knapp: stoppa laddning",
+          "phases": "Elmätarens ström per fas"
+        }
+      },
+      "settings": {
+        "title": "Dina inställningar",
+        "description": "Du kan ändra allt det här senare under Inställningar.",
+        "data": {
+          "fuse": "Huvudsäkring",
+          "margin": "Marginal",
+          "max_current": "Högsta laddström",
+          "ready_by": "Klar senast",
+          "cheap_share": "Ladda de billigaste timmarna (andel)",
+          "guarantee_hours": "Ladda alltid de sista timmarna före Klar senast"
+        },
+        "data_description": {
+          "fuse": "Står på elmätaren, i elcentralen eller på elnätsfakturan.",
+          "margin": "Laddaren håller sig så här många ampere under huvudsäkringen.",
+          "cheap_share": "35 % betyder att bilen laddar under ungefär en tredjedel av timmarna fram till Klar senast, de billigaste.",
+          "guarantee_hours": "Så här många timmar före Klar senast laddar bilen oavsett pris."
+        }
+      },
+      "area": {
+        "title": "Ditt elområde",
+        "description": "Utifrån hemmets plats ligger du i {suggested}. Stämmer det är det bara att gå vidare. Elpriset hämtas från Nord Pool."
+      }
+    },
+    "error": {
+      "phases_count": "Välj en, två eller tre faser.",
+      "max_over_fuse": "Högsta laddström kan inte vara större än huvudsäkringen.",
+      "margin_too_big": "Med den marginalen blir det mindre än 6 A kvar till laddaren.",
+      "nordpool_other_area": "Nord Pool är redan inställt på ett annat elområde.",
+      "nordpool_no_internet": "Det gick inte att nå Nord Pool. Kontrollera internetanslutningen och försök igen.",
+      "nordpool_failed": "Nord Pool gick inte att lägga till. Försök igen."
+    },
+    "abort": {
+      "already_configured": "ChargeUp Balance är redan installerat.",
+      "single_instance_allowed": "ChargeUp Balance är redan installerat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Inställningar",
+        "data": {
+          "fuse": "Huvudsäkring",
+          "margin": "Marginal",
+          "max_current": "Högsta laddström",
+          "ready_by": "Klar senast",
+          "cheap_share": "Ladda de billigaste timmarna (andel)",
+          "guarantee_hours": "Ladda alltid de sista timmarna före Klar senast"
+        }
+      }
+    },
+    "error": {
+      "max_over_fuse": "Högsta laddström kan inte vara större än huvudsäkringen.",
+      "margin_too_big": "Med den marginalen blir det mindre än 6 A kvar till laddaren."
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Läge",
+        "state": {
+          "off": "Av",
+          "smart": "Smart",
+          "now": "Laddar"
+        }
+      },
+      "stat_period": {
+        "name": "Statistikperiod",
+        "state": {
+          "week": "Vecka",
+          "30d": "30 dagar",
+          "1y": "1 år"
+        }
+      }
+    },
+    "number": {
+      "fuse": {
+        "name": "Huvudsäkring"
+      },
+      "margin": {
+        "name": "Marginal"
+      },
+      "max_current": {
+        "name": "Högsta laddström"
+      },
+      "cheap_share": {
+        "name": "Billigaste timmarna (andel)"
+      },
+      "guarantee_hours": {
+        "name": "Garanti före Klar senast"
+      }
+    },
+    "time": {
+      "ready_by": {
+        "name": "Klar senast"
+      }
+    },
+    "switch": {
+      "show_three_phases": {
+        "name": "Visa tre faser"
+      },
+      "show_phase_current": {
+        "name": "Visa ström per fas"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Av",
+          "meter_lost": "Elmätaren svarar inte",
+          "now": "Laddar nu",
+          "cheap": "Laddar, billigt pris",
+          "guarantee": "Laddar, nära Klar senast",
+          "waiting_price": "Väntar på billigare pris",
+          "no_capacity": "Väntar, huset använder strömmen"
+        }
+      },
+      "available_current": {
+        "name": "Ledig ström"
+      },
+      "house_phase_1": {
+        "name": "Hus fas 1"
+      },
+      "house_phase_2": {
+        "name": "Hus fas 2"
+      },
+      "house_phase_3": {
+        "name": "Hus fas 3"
+      },
+      "house_max_phase": {
+        "name": "Hus högsta fas"
+      },
+      "meter_max_phase": {
+        "name": "Mätare högsta fas"
+      },
+      "price_now": {
+        "name": "Elpris nu"
+      },
+      "price_min_today": {
+        "name": "Lägsta pris i dag"
+      },
+      "price_max_today": {
+        "name": "Högsta pris i dag"
+      },
+      "price_schedule": {
+        "name": "Prisschema"
+      },
+      "planned_start": {
+        "name": "Planerad laddstart"
+      },
+      "session_log": {
+        "name": "Laddpass"
+      },
+      "sessions_month": {
+        "name": "Laddpass denna månad"
+      },
+      "sessions_total": {
+        "name": "Laddpass totalt"
+      },
+      "energy_month": {
+        "name": "Laddat denna månad"
+      },
+      "energy_total": {
+        "name": "Laddat totalt"
+      }
+    }
+  }
+}

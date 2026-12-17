@@ -1,0 +1,187 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Your charger and electricity meter",
+        "description": "We found your charger and your electricity meter. If this looks right, just continue.",
+        "data": {
+          "charger_status": "Charger status",
+          "charger_current": "Charger current",
+          "charger_start": "Button: start charging",
+          "charger_stop": "Button: stop charging",
+          "phases": "Meter current per phase"
+        }
+      },
+      "settings": {
+        "title": "Your settings",
+        "description": "You can change all of this later under Settings.",
+        "data": {
+          "fuse": "Main fuse",
+          "margin": "Margin",
+          "max_current": "Maximum charging current",
+          "ready_by": "Ready by",
+          "cheap_share": "Charge during the cheapest hours (share)",
+          "guarantee_hours": "Always charge the last hours before Ready by"
+        },
+        "data_description": {
+          "fuse": "Shown on the meter, in the fuse box or on the grid bill.",
+          "margin": "The charger stays this many amperes below the main fuse.",
+          "cheap_share": "35 % means the car charges during roughly a third of the hours until Ready by, the cheapest ones.",
+          "guarantee_hours": "This many hours before Ready by, the car charges regardless of price."
+        }
+      },
+      "area": {
+        "title": "Your price area",
+        "description": "Based on your home location you are in {suggested}. If that is right, just continue. Prices come from Nord Pool."
+      }
+    },
+    "error": {
+      "phases_count": "Choose one, two or three phases.",
+      "max_over_fuse": "Maximum charging current cannot be larger than the main fuse.",
+      "margin_too_big": "With that margin less than 6 A is left for the charger.",
+      "nordpool_other_area": "Nord Pool is already set to another price area.",
+      "nordpool_no_internet": "Could not reach Nord Pool. Check the internet connection and try again.",
+      "nordpool_failed": "Nord Pool could not be added. Please try again."
+    },
+    "abort": {
+      "already_configured": "ChargeUp Balance is already installed.",
+      "single_instance_allowed": "ChargeUp Balance is already installed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "fuse": "Main fuse",
+          "margin": "Margin",
+          "max_current": "Maximum charging current",
+          "ready_by": "Ready by",
+          "cheap_share": "Charge during the cheapest hours (share)",
+          "guarantee_hours": "Always charge the last hours before Ready by"
+        }
+      }
+    },
+    "error": {
+      "max_over_fuse": "Maximum charging current cannot be larger than the main fuse.",
+      "margin_too_big": "With that margin less than 6 A is left for the charger."
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "off": "Off",
+          "smart": "Smart",
+          "now": "Charging"
+        }
+      },
+      "stat_period": {
+        "name": "Statistics period",
+        "state": {
+          "week": "Week",
+          "30d": "30 days",
+          "1y": "1 year"
+        }
+      }
+    },
+    "number": {
+      "fuse": {
+        "name": "Main fuse"
+      },
+      "margin": {
+        "name": "Margin"
+      },
+      "max_current": {
+        "name": "Maximum charging current"
+      },
+      "cheap_share": {
+        "name": "Cheapest hours (share)"
+      },
+      "guarantee_hours": {
+        "name": "Guarantee before Ready by"
+      }
+    },
+    "time": {
+      "ready_by": {
+        "name": "Ready by"
+      }
+    },
+    "switch": {
+      "show_three_phases": {
+        "name": "Show three phases"
+      },
+      "show_phase_current": {
+        "name": "Show current per phase"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Off",
+          "meter_lost": "Meter not responding",
+          "now": "Charging now",
+          "cheap": "Charging, cheap price",
+          "guarantee": "Charging, close to Ready by",
+          "waiting_price": "Waiting for a cheaper price",
+          "no_capacity": "Waiting, the house is using the power"
+        }
+      },
+      "available_current": {
+        "name": "Available current"
+      },
+      "house_phase_1": {
+        "name": "House phase 1"
+      },
+      "house_phase_2": {
+        "name": "House phase 2"
+      },
+      "house_phase_3": {
+        "name": "House phase 3"
+      },
+      "house_max_phase": {
+        "name": "House highest phase"
+      },
+      "meter_max_phase": {
+        "name": "Meter highest phase"
+      },
+      "price_now": {
+        "name": "Price now"
+      },
+      "price_min_today": {
+        "name": "Lowest price today"
+      },
+      "price_max_today": {
+        "name": "Highest price today"
+      },
+      "price_schedule": {
+        "name": "Price schedule"
+      },
+      "planned_start": {
+        "name": "Planned charging start"
+      },
+      "session_log": {
+        "name": "Charging sessions"
+      },
+      "sessions_month": {
+        "name": "Sessions this month"
+      },
+      "sessions_total": {
+        "name": "Sessions total"
+      },
+      "energy_month": {
+        "name": "Charged this month"
+      },
+      "energy_total": {
+        "name": "Charged total"
+      }
+    }
+  }
+}
