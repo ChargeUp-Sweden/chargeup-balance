@@ -409,6 +409,7 @@ NEEDED_CARDS = {
     "bubble-card": "Bubble Card",
     "plotly-graph": "Plotly Graph Card",
     "apexcharts-card": "ApexCharts Card",
+    "card-mod": "card-mod",
 }
 
 

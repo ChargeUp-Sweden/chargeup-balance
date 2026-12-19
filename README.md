@@ -21,7 +21,7 @@ Allt sker lokalt i ditt hem. Det behövs inget moln och inget abonnemang.
 - En elmätare från HomeWizard (P1-mätaren) som är kopplad till Home Assistant.
 - En laddare som är kopplad till Home Assistant med Tuya Local.
 - Ett GitHub-konto som är kopplat till Marknadsplatsen. Det behövs för att lägga till ChargeUp Balance och Tuya Local från länk.
-- Fyra kort från Marknadsplatsens katalog: Mushroom, Bubble Card, Plotly Graph Card och ApexCharts Card. Laddningssidan visar vilka som saknas.
+- Fem tillägg från Marknadsplatsens katalog: Mushroom, Bubble Card, Plotly Graph Card, ApexCharts Card och card-mod. Laddningssidan visar vilka som saknas.
 
 Elpriset hämtas från Nord Pool. Det kopplar ChargeUp Balance in själv.
 
