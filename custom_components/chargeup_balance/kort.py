@@ -202,6 +202,8 @@ def build_card(data: dict[str, Any], price_entity: str | None = None) -> dict[st
         "{{ as_timestamp(ps)|timestamp_custom('%H:%M') }}{% endif %}"
         "{% elif s == 'charged' %}Fulladdad – klar"
         "{% elif s == 'waiting' %}Redo, väntar på bilen"
+        "{% elif s in ['idle','sleep'] %}Ingen bil inkopplad"
+        "{% elif s == 'plugged_in' %}Bilen är inkopplad"
         "{% else %}{{ s }}{% endif %}",
         "mdi:ev-station",
         f"{{% if {is_off} %}}grey{{% else %}}{{% set s = states('{st}') %}}"

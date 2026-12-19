@@ -59,7 +59,7 @@ class ChargeUpBalancePanel extends HTMLElement {
                padding: 0 8px; background: var(--app-header-background-color, var(--primary-background-color));
                color: var(--app-header-text-color, var(--primary-text-color)); }
         .top .menu { flex: none; }
-        .logo { height: 28px; width: auto; display: block; margin: 0 auto; }
+        .logo { height: 28px; width: auto; display: block; margin: 0 auto; flex: 0 1 auto; min-width: 0; max-width: 100%; object-fit: contain; }
         .spacer { width: 48px; flex: none; }
         .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; }
         .msg { padding: 16px; border-radius: 12px; background: var(--card-background-color);
