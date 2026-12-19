@@ -2,6 +2,27 @@
 // Kortet byggs av integrationen och skickas in som panel.config.card.
 
 const STATIC = "/chargeup_balance_static";
+const PANEL_PATH = "chargeup-balance";
+const RELOADED_KEY = "chargeup-balance-reloaded";
+
+// Den version av panelen som körs just nu (adressen slutar på ?v=0.1.9 osv).
+const MY_VERSION = new URL(import.meta.url).searchParams.get("v");
+
+// Efter en uppdatering startar HA om, men appen laddar inte om sidan. Den gamla
+// panelkoden ligger då kvar tills appen stängs. Panelen jämför därför sin egen
+// version med den HA anger och laddar om sidan en gång när de skiljer sig.
+function reloadIfOutdated(moduleUrl) {
+  if (!moduleUrl || !MY_VERSION) return;
+  const wanted = new URL(moduleUrl, location.origin).searchParams.get("v");
+  if (!wanted || wanted === MY_VERSION) return;
+  if (sessionStorage.getItem(RELOADED_KEY) === wanted) return; // bara en gång per version
+  sessionStorage.setItem(RELOADED_KEY, wanted);
+  location.reload();
+}
+
+function moduleUrlOf(panel) {
+  return panel && panel.config && panel.config._panel_custom && panel.config._panel_custom.module_url;
+}
 
 class ChargeUpBalancePanel extends HTMLElement {
   constructor() {
@@ -13,12 +34,14 @@ class ChargeUpBalancePanel extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    reloadIfOutdated(moduleUrlOf(hass.panels && hass.panels[PANEL_PATH]));
     if (this._card) this._card.hass = hass;
     this._updateLogo();
     this._start();
   }
 
   set panel(panel) {
+    reloadIfOutdated(moduleUrlOf(panel));
     const changed = this._panel && JSON.stringify(this._panel.config) !== JSON.stringify(panel.config);
     this._panel = panel;
     if (changed && this._card) this._card.config = panel.config.card;
