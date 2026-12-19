@@ -295,7 +295,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
                             "offset": offset, "statistics": {"type": "change", "period": per}}],
                 "apex_config": {"chart": {"height": 210},
                                 "plotOptions": {"bar": {"borderRadius": 3, "columnWidth": width}},
-                                "dataLabels": {"enabled": False}, "legend": {"show": False},
+                                "dataLabels": {"enabled": False}, "legend": {"show": False}, "noData": {"text": "Inga laddpass ännu"},
                                 "xaxis": {"labels": {"format": fmt}}, "grid": {"show": False}}}
 
     week = {"type": "custom:apexcharts-card", "graph_span": "167h", "span": {"start": "isoWeek"},
@@ -309,7 +309,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
                             "return Object.keys(m).map(function(k){return [parseInt(k,10), m[k]];});"}],
             "apex_config": {"chart": {"height": 210},
                             "plotOptions": {"bar": {"borderRadius": 3, "columnWidth": "22.5%"}},
-                            "dataLabels": {"enabled": False}, "legend": {"show": False},
+                            "dataLabels": {"enabled": False}, "legend": {"show": False}, "noData": {"text": "Inga laddpass ännu"},
                             "xaxis": {"type": "datetime", "labels": {"format": "ddd"}},
                             "yaxis": {"min": 0}, "grid": {"show": False}}}
 
@@ -377,7 +377,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
                        {"entity": PRICE, "name": "Nu", "show": {"in_chart": False, "in_header": True}},
                    ],
                    "apex_config": {"chart": {"height": 240}, "plotOptions": {"bar": {"columnWidth": "92%"}},
-                                   "dataLabels": {"enabled": False}, "legend": {"show": False},
+                                   "dataLabels": {"enabled": False}, "legend": {"show": False}, "noData": {"text": "Inga elpriser ännu"},
                                    "xaxis": {"labels": {"format": "HH", "datetimeUTC": False}},
                                    "yaxis": {"decimalsInFloat": 2}, "grid": {"show": False},
                                    "tooltip": {"x": {"format": "ddd HH:mm"}}},

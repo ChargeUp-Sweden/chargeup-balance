@@ -198,7 +198,10 @@ class ChargeUpBalanceConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_area(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        suggested = suggest_area(self.hass.config.latitude, self.hass.config.longitude)
+        # Kartfilerna läses från disk, så det görs utanför händelseloopen.
+        suggested = await self.hass.async_add_executor_job(
+            suggest_area, self.hass.config.latitude, self.hass.config.longitude
+        )
         if user_input is not None:
             area = user_input[CONF_AREA]
             entry_id, err = await ensure_nordpool(self.hass, area)
