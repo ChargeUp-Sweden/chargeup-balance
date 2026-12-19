@@ -24,7 +24,7 @@ CONF_MODE = "mode"
 DEFAULTS = {
     CONF_FUSE: 20,
     CONF_MARGIN: 3,
-    CONF_MAX_CURRENT: 16,
+    CONF_MAX_CURRENT: 14,  # laddare på 16 A minus 2 A
     CONF_READY_BY: "07:00",
     CONF_CHEAP_SHARE: 35,
     CONF_GUARANTEE_HOURS: 3,

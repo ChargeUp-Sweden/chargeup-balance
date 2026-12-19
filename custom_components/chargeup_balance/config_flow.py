@@ -192,9 +192,19 @@ class ChargeUpBalanceConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_area()
         return self.async_show_form(
             step_id="settings",
-            data_schema=settings_schema(user_input or {}),
+            data_schema=settings_schema(user_input or {CONF_MAX_CURRENT: self._default_max()}),
             errors=errors,
         )
+
+    def _default_max(self) -> int:
+        """Förval: 2 A under laddarens högsta ström (16 A → 14 A), så den inte går på max."""
+        st = self.hass.states.get(self._devices.get(CONF_CHARGER_CURRENT, ""))
+        try:
+            top = int(float(st.attributes["max"])) if st else DEFAULTS[CONF_MAX_CURRENT]
+        except (KeyError, TypeError, ValueError):
+            top = DEFAULTS[CONF_MAX_CURRENT]
+        low, high = MAX_CURRENT_RANGE
+        return max(low, min(top - 2, high))
 
     async def async_step_area(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

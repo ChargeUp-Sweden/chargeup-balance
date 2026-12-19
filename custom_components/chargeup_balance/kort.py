@@ -78,23 +78,65 @@ def _mean(entity: str, name: str, **extra: Any) -> dict[str, Any]:
     return {"entity": entity, "name": name, "statistic": "mean", "period": "5minute", **extra}
 
 
-def _limit_lines() -> list[dict[str, Any]]:
+# Säkring och arbetstak ritas som raka linjer över hela diagrammet, från inställningens
+# värde just nu. De hänger alltså inte på någon historik.
+SPAN = ("$fn ({}) => { const n=Date.now(); "
+        "return [new Date(n-8*86400e3), new Date(n+2*86400e3)]; }")
+
+
+def _level(name: str, expr: str, line: dict[str, Any]) -> dict[str, Any]:
+    # yaxis "y": linjerna saknar enhet och skulle annars få en egen, dold skala.
+    return {"entity": "", "name": name, "x": SPAN, "hoverinfo": "skip", "yaxis": "y",
+            "y": f"$fn ({{hass}}) => {{ const v={expr}; return [v,v]; }}", "line": line}
+
+
+def _limit_lines(price: str) -> list[dict[str, Any]]:
     """Pris, säkring och arbetstak, gemensamt för alla grafer."""
+    fuse = f"parseFloat(hass.states['{FUSE}'].state)"
+    margin = f"parseFloat(hass.states['{MARGIN}'].state)"
     return [
-        _mean(PRICE, "Pris", yaxis="y2", line={"color": "#8c52ff", "width": 2, "shape": "hv"}),
-        {"entity": FUSE, "name": "Säkring", "line": {"color": "#e5342a", "width": 2, "shape": "hv"},
-         "extend_to_present": True, "show_value": False},
-        {"entity": FUSE, "name": "Arbetstak",
-         "line": {"color": "#ff9f1c", "width": 2, "dash": "dash", "shape": "hv"},
-         "extend_to_present": True, "show_value": False,
-         "filters": [{"map_y": f"parseFloat(y) - parseFloat(hass.states['{MARGIN}'].state)"}]},
+        _mean(price, "Pris", yaxis="y2", line={"color": "#8c52ff", "width": 2, "shape": "hv"}),
+        _level("Säkring", fuse, {"color": "#e5342a", "width": 2}),
+        _level("Arbetstak", f"{fuse}-{margin}", {"color": "#ff9f1c", "width": 2, "dash": "dash"}),
         DAY_LINES,
     ]
 
 
-def _plotly(entities: list[dict[str, Any]]) -> dict[str, Any]:
+# Husets last räknas i diagrammet direkt ur elmätarens och laddarens egen historik.
+# Då syns timmarna före installationen också, och inget börjar om från noll.
+JS_AT = ("function at(v,t){ if(!v||!v.xs||!v.xs.length) return null; let lo=0,hi=v.xs.length-1,r=null; "
+         "while(lo<=hi){const m=(lo+hi)>>1; if(+v.xs[m]<=+t){r=m;lo=m+1;}else hi=m-1;} "
+         "return r===null?null:v.ys[r]; } "
+         "function own(vars,t){ return at(vars.st,t)==='charging' ? (parseFloat(at(vars.cur,t))||0) : 0; } ")
+
+
+def _sources(phases: list[str], status: str, current: str) -> list[dict[str, Any]]:
+    """Mätarens faser, laddarens status och ström, gömda men lästa av kurvorna."""
+    return [
+        *[_mean(e, f"l{i}", internal=True, filters=[{"store_var": f"l{i}"}])
+          for i, e in enumerate(phases)],
+        {"entity": status, "internal": True, "filters": [{"store_var": "st"}]},
+        {"entity": current, "internal": True, "filters": [{"store_var": "cur"}]},
+    ]
+
+
+def _derived(name: str, value_js: str, **extra: Any) -> dict[str, Any]:
+    """En kurva vars värde vid varje tidpunkt t räknas fram av value_js."""
+    return {"entity": "", "name": name, "x": "$fn ({vars}) => vars.l0.xs", "yaxis": "y",
+            "y": f"$fn ({{vars}}) => {{ {JS_AT}return vars.l0.xs.map(t => {value_js}); }}", **extra}
+
+
+def _meter_js(i: int) -> str:
+    return f"(parseFloat(at(vars.l{i},t))||0)"
+
+
+def _house_js(i: int) -> str:
+    return f"Math.max({_meter_js(i)}-own(vars,t),0)"
+
+
+def _plotly(entities: list[dict[str, Any]], price: str) -> dict[str, Any]:
     return {"type": "custom:plotly-graph", "hours_to_show": "12h", "refresh_interval": 60,
-            "entities": [*entities, *_limit_lines()], "layout": LAYOUT,
+            "entities": [*entities, *_limit_lines(price)], "layout": LAYOUT,
             "config": {"scrollZoom": True, "displayModeBar": False}}
 
 
@@ -108,8 +150,13 @@ def _action(entity: str, option: str) -> dict[str, Any]:
             "target": {"entity_id": entity}, "data": {"option": option}}
 
 
-def build_card(data: dict[str, Any]) -> dict[str, Any]:
-    """Hela laddkortet för en installation."""
+def build_card(data: dict[str, Any], price_entity: str | None = None) -> dict[str, Any]:
+    """Hela laddkortet för en installation.
+
+    price_entity är Nord Pools egen sensor för aktuellt pris. Den har historik, så
+    priskurvan fyller hela diagrammet. Saknas den används integrationens egen.
+    """
+    price = price_entity or PRICE
     st = data[CONF_CHARGER_STATUS]
     cur = data[CONF_CHARGER_CURRENT]
     phases: list[str] = list(data[CONF_PHASES])
@@ -209,7 +256,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
     per_phase = {"type": "vertical-stack",
                  "visibility": [{"condition": "state", "entity": PERPHASE, "state": "on"}],
                  "cards": [{"type": "heading", "heading": "Ström per fas – hus (elmätaren)",
-                            "icon": "mdi:sine-wave"}, _plotly(meter_phases)]}
+                            "icon": "mdi:sine-wave"}, _plotly(meter_phases, price)]}
 
     def view_badge(name: str, selected_when: str, other: str, service: str | None,
                    grey: bool) -> dict[str, Any]:
@@ -235,19 +282,26 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
             view_badge("3 faser", "on", "on", None, True),
             view_badge("3 faser", "on", "off", "switch.turn_on", False),
         ]}
-    charge_fill = _mean(METER_MAX, "Laddning", line={"color": "rgba(0,0,0,0)", "width": 0},
-                        fill="tonexty", fillcolor="rgba(76,201,140,0.55)")
+    n = len(phases)
+    sources = _sources(phases, st, cur)
+    house_max = "Math.max(" + ",".join(_house_js(i) for i in range(n)) + ")"
+    meter_max = "Math.max(" + ",".join(_meter_js(i) for i in range(n)) + ")"
+    charge_fill = _derived("Laddning", meter_max, line={"color": "rgba(0,0,0,0)", "width": 0},
+                           fill="tonexty", fillcolor="rgba(76,201,140,0.55)")
     one_line = _plotly([
-        _mean(HOUSE_MAX, "Hus", line={"color": "#4ea8de", "width": 2}, fill="tozeroy",
-              fillcolor="rgba(120,190,240,0.55)"),
+        *sources,
+        _derived("Hus", house_max, line={"color": "#4ea8de", "width": 2}, fill="tozeroy",
+                 fillcolor="rgba(120,190,240,0.55)"),
         charge_fill,
-    ])
+    ], price)
     three_lines = _plotly([
-        *[_mean(f"sensor.{P}house_phase_{i + 1}", f"L{i + 1}",
-                line={"color": PHASE_COLORS[i], "width": 2}) for i in range(len(phases))],
-        _mean(HOUSE_MAX, "baslinje", line={"color": "rgba(0,0,0,0)", "width": 0}, showlegend=False),
+        *sources,
+        *[_derived(f"L{i + 1}", _house_js(i), line={"color": PHASE_COLORS[i], "width": 2})
+          for i in range(n)],
+        _derived("baslinje", house_max, line={"color": "rgba(0,0,0,0)", "width": 0},
+                 showlegend=False),
         charge_fill,
-    ])
+    ], price)
     graphs = [
         view_toggle,
         {"type": "conditional", "conditions": [{"condition": "state", "entity": THREE, "state": "off"}],

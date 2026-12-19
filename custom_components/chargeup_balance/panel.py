@@ -13,8 +13,9 @@ from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN
+from .const import CONF_AREA, DOMAIN
 from .kort import NEEDED_CARDS, build_card
 
 _LOGGER = logging.getLogger(__name__)
@@ -50,8 +51,12 @@ async def _register_static(hass: HomeAssistant) -> str:
 
 async def async_setup_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     version = await _register_static(hass)
+    # Nord Pools sensor för aktuellt pris i kundens elområde (unique_id "SE3-current_price").
+    price = er.async_get(hass).async_get_entity_id(
+        "sensor", "nordpool", f"{entry.data.get(CONF_AREA)}-current_price"
+    )
     config = {
-        "card": build_card(dict(entry.data)),
+        "card": build_card(dict(entry.data), price),
         "needed": NEEDED_CARDS,
     }
     panels = hass.data.get(frontend.DATA_PANELS, {})
