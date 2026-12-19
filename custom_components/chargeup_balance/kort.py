@@ -53,14 +53,17 @@ DAY_LINES = {
     "y": "$fn ({}) => { let out=[]; for(let i=-7;i<=1;i++){ out.push(0,1,null);} return out; }",
 }
 LAYOUT = {
-    "yaxis": {"title": {"text": ""}, "rangemode": "tozero", "fixedrange": True},
+    # Skalan går från 0 till kundens huvudsäkring + 3 A och följer säkringsinställningen.
+    "yaxis": {"title": {"text": ""}, "fixedrange": True,
+              "range": f"$ex [0, parseFloat(hass.states['{FUSE}'].state) + 3]"},
     "xaxis": {"tickangle": 0, "nticks": 6, "tickformat": "%H:%M"},
     "yaxis2": {"title": {"text": ""}, "overlaying": "y", "side": "right", "showgrid": False,
                "fixedrange": True, "rangemode": "tozero"},
-    "legend": {"orientation": "h", "x": 0.5, "xanchor": "center", "y": -0.3, "yanchor": "top",
+    "legend": {"orientation": "h", "x": 0.5, "xanchor": "center", "y": -0.23, "yanchor": "top",
                "font": {"size": 8}, "traceorder": "normal", "entrywidthmode": "fraction",
                "entrywidth": 0.33},
-    "margin": {"t": 40, "b": 62, "l": 48, "r": 52},
+    "margin": {"t": 22, "b": 62, "l": 48, "r": 52},
+    "height": 257,
     "yaxis9": {"overlaying": "y", "visible": False, "fixedrange": True, "range": [0, 1]},
     "annotations": [
         {"text": "A", "xref": "paper", "yref": "paper", "x": -0.05, "y": 1, "xanchor": "center",
@@ -124,7 +127,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
               "mdi:ev-station",
               f"{{% set s = states('{st}') %}}{{{{ 'red' if s in {BAD} or s=='fault' else 'green' }}}}",
               entity=st, tap_action={"action": "more-info"}),
-        _tile("Elmätare",
+        _tile("P1-sensor",
               f"{{{{ 'Ingen kontakt' if states('{p1}') in {BAD} else 'Online' }}}}",
               "mdi:meter-electric",
               f"{{{{ 'red' if states('{p1}') in {BAD} else 'green' }}}}",
@@ -163,13 +166,14 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
     modes = {"type": "horizontal-stack", "cards": [
         _tile(label, "", icon,
               f"{{{{ '{color}' if is_state('{MODE}','{opt}') else 'grey' }}}}",
-              tap_action=_action(MODE, opt), grid_options={"columns": 4})
+              tap_action=_action(MODE, opt), grid_options={"columns": 4}, vertical=True,
+              card_mod={"style": "ha-card { --ha-tile-info-primary-font-size: 12px; }"})
         for label, opt, icon, color in (("Av", "off", "mdi:power", "red"),
                                          ("Smart", "smart", "mdi:brain", "green"),
                                          ("Laddar", "now", "mdi:flash", "blue"))
     ]}
 
-    figures = {"type": "grid", "columns": 2, "square": False, "cards": [
+    figure_cards = [
         _tile(f"{{{{ {kw}|round(1) }}}} kW", "Effekt nu", "mdi:lightning-bolt",
               f"{{{{ 'green' if {kw} > 0.1 else 'grey' }}}}", grid_options={"columns": 6}),
         _tile(f"{amps}{{{{ a|round(1) }}}} A", "Laddström nu", "mdi:current-ac",
@@ -185,7 +189,17 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
               "{% set r = ((p-lo)/d) if d>0 else 0 %}"
               "{% if r<0.34 %}green{% elif r<0.67 %}orange{% else %}red{% endif %}",
               grid_options={"columns": 6}),
-    ]}
+    ]
+    # De fyra mätrutorna står i en gemensam ruta, utan egna kanter.
+    for c in figure_cards:
+        c["card_mod"] = {"style": "ha-card { border: none !important; background: none !important; "
+                                  "box-shadow: none !important; }"}
+    figures = {"type": "vertical-stack",
+               "cards": [{"type": "grid", "columns": 2, "square": False, "cards": figure_cards}],
+               "card_mod": {"style": ":host { display: block; --row-height: 44px; --grid-card-gap: 4px; "
+                                     "border: 1px solid var(--ha-card-border-color, var(--divider-color)); "
+                                     "border-radius: var(--ha-card-border-radius, 12px); "
+                                     "background: var(--ha-card-background, var(--card-background-color)); }"}}
 
     meter_phases = [
         _mean(e, f"L{i + 1}", line={"color": PHASE_COLORS[i], "width": 2}, fill="tozeroy",
@@ -197,18 +211,30 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
                  "cards": [{"type": "heading", "heading": "Ström per fas – hus (elmätaren)",
                             "icon": "mdi:sine-wave"}, _plotly(meter_phases)]}
 
+    def view_badge(name: str, selected_when: str, other: str, service: str | None,
+                   grey: bool) -> dict[str, Any]:
+        """Ett av valen "Total" / "3 faser" i rubriken, som en radioknapp."""
+        selected = selected_when == other
+        badge: dict[str, Any] = {
+            "type": "entity", "entity": THREE, "name": name, "state_content": "name",
+            "show_icon": True, "show_state": True,
+            "icon": "mdi:radiobox-marked" if selected else "mdi:radiobox-blank",
+            "tap_action": ({"action": "none"} if service is None else
+                           {"action": "perform-action", "perform_action": service,
+                            "target": {"entity_id": THREE}}),
+            "visibility": [{"condition": "state", "entity": THREE, "state": other}],
+        }
+        if grey:
+            badge["color"] = "var(--secondary-text-color)"
+        return badge
+
     view_toggle = {
-        "type": "entities", "title": "Hus + laddning", "entities": [{"entity": THREE, "name": "Vy"}],
-        "card_mod": {"style": {
-            ".": "ha-card{background:none !important;border:none !important;box-shadow:none !important;"
-                 "position:relative;} .card-header{padding:8px 12px 4px 8px !important;"
-                 "font-size:20px !important;font-weight:500 !important;} #states{position:absolute !important;"
-                 "top:4px !important;right:8px !important;width:auto !important;padding:0 !important;} "
-                 "#states > div{padding:0 !important;}",
-            "#states hui-generic-entity-row$": "state-badge{display:none !important;} "
-                                               ".info{margin-left:0 !important;padding-right:6px !important;}",
-        }},
-    }
+        "type": "heading", "heading": "Hus + laddning", "heading_style": "title", "badges": [
+            view_badge("Total", "off", "off", None, False),
+            view_badge("Total", "off", "on", "switch.turn_off", True),
+            view_badge("3 faser", "on", "on", None, True),
+            view_badge("3 faser", "on", "off", "switch.turn_on", False),
+        ]}
     charge_fill = _mean(METER_MAX, "Laddning", line={"color": "rgba(0,0,0,0)", "width": 0},
                         fill="tonexty", fillcolor="rgba(76,201,140,0.55)")
     one_line = _plotly([
@@ -368,7 +394,7 @@ def build_card(data: dict[str, Any]) -> dict[str, Any]:
                    "Laddning pausad – kontrollera elmätarens ström och wifi", p1),
             banner("Laddaren svarar inte",
                    "Ingen kontakt med laddaren – kontrollera dess ström och wifi", st),
-            status, modes, figures, per_phase, *graphs, buttons, settings, statistics, prices,
+            modes, status, figures, per_phase, *graphs, buttons, settings, statistics, prices,
         ],
         "card_mod": {"style": ":host {\n  display: block;\n  border: 1px solid var(--divider-color);\n"
                               "  border-radius: 20px;\n  padding: 12px 12px 6px 12px;\n"
