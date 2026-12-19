@@ -74,6 +74,31 @@ class SessionTracker:
         if self._unsub_midnight:
             self._unsub_midnight()
 
+    def import_history(self, log: list[dict[str, Any]], sessions_total: int | None,
+                       sessions_month: int | None, energy_total: float | None,
+                       energy_month: float | None) -> None:
+        """För över pass och räknare från en tidigare lösning. Nyast först i log."""
+        keys = ("date", "plugged", "plugged_min", "charge_start", "charge_end", "charge_min", "kwh")
+        clean = [{k: e.get(k, "--") for k in keys} for e in log]
+        for e in clean:
+            e["plugged_min"] = int(e["plugged_min"] or 0)
+            e["charge_min"] = int(e["charge_min"] or 0)
+            e["kwh"] = round(float(e["kwh"] or 0), 2)
+        seen = {(e["date"], e["plugged"]) for e in clean}
+        rest = [e for e in self.data["log"] if (e["date"], e["plugged"]) not in seen]
+        # Det som förs över är äldre än passen integrationen själv har loggat.
+        self.data["log"] = [*rest, *clean][:LOG_KEEP]
+        if sessions_total is not None:
+            self.data["sessions_total"] = int(sessions_total)
+        if sessions_month is not None:
+            self.data["sessions_month"] = int(sessions_month)
+        if energy_total is not None:
+            self.data["energy_total"] = round(float(energy_total), 2)
+        if energy_month is not None:
+            self.data["energy_month"] = round(float(energy_month), 2)
+        self._save()
+        self._changed()
+
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.data, 1)
 

@@ -1,0 +1,34 @@
+import_sessions:
+  fields:
+    log:
+      example: '[{"date": "12-10", "plugged": "15:13", "plugged_min": 1473, "charge_start": "22:45", "charge_end": "05:20", "charge_min": 170, "kwh": 26.7}]'
+      selector:
+        object:
+    sessions_total:
+      selector:
+        number:
+          min: 0
+          max: 100000
+          mode: box
+    sessions_month:
+      selector:
+        number:
+          min: 0
+          max: 10000
+          mode: box
+    energy_total:
+      selector:
+        number:
+          min: 0
+          max: 10000000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kWh
+    energy_month:
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kWh

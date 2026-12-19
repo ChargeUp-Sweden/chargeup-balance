@@ -183,5 +183,33 @@
         "name": "Laddat totalt"
       }
     }
+  },
+  "services": {
+    "import_sessions": {
+      "name": "För över laddpass",
+      "description": "För över laddpass och räknare från en tidigare lösning.",
+      "fields": {
+        "log": {
+          "name": "Laddpass",
+          "description": "Lista med pass, nyast först."
+        },
+        "sessions_total": {
+          "name": "Pass totalt",
+          "description": ""
+        },
+        "sessions_month": {
+          "name": "Pass denna månad",
+          "description": ""
+        },
+        "energy_total": {
+          "name": "Energi totalt",
+          "description": ""
+        },
+        "energy_month": {
+          "name": "Energi denna månad",
+          "description": ""
+        }
+      }
+    }
   }
 }

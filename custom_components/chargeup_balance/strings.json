@@ -183,5 +183,33 @@
         "name": "Charged total"
       }
     }
+  },
+  "services": {
+    "import_sessions": {
+      "name": "Import charging sessions",
+      "description": "Import charging sessions and counters from an earlier setup.",
+      "fields": {
+        "log": {
+          "name": "Sessions",
+          "description": "List of sessions, newest first."
+        },
+        "sessions_total": {
+          "name": "Sessions in total",
+          "description": ""
+        },
+        "sessions_month": {
+          "name": "Sessions this month",
+          "description": ""
+        },
+        "energy_total": {
+          "name": "Energy in total",
+          "description": ""
+        },
+        "energy_month": {
+          "name": "Energy this month",
+          "description": ""
+        }
+      }
+    }
   }
 }
