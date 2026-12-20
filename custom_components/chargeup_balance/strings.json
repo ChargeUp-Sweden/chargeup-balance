@@ -127,6 +127,7 @@
         "state": {
           "off": "Off",
           "meter_lost": "Meter not responding",
+          "no_car": "No car plugged in",
           "now": "Charging now",
           "cheap": "Charging, cheap price",
           "guarantee": "Charging, close to Ready by",

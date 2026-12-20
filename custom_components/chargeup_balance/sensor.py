@@ -20,7 +20,7 @@ from .controller import Controller, _float
 from .entity import ChargeUpEntity
 
 PRICE_UNIT = "SEK/kWh"
-REASONS = ["off", "meter_lost", "now", "cheap", "guarantee", "waiting_price", "no_capacity"]
+REASONS = ["off", "meter_lost", "no_car", "now", "cheap", "guarantee", "waiting_price", "no_capacity"]
 
 
 def _own_current(c: Controller) -> float:

@@ -127,6 +127,7 @@
         "state": {
           "off": "Av",
           "meter_lost": "Elmätaren svarar inte",
+          "no_car": "Ingen bil inkopplad",
           "now": "Laddar nu",
           "cheap": "Laddar, billigt pris",
           "guarantee": "Laddar, nära Klar senast",

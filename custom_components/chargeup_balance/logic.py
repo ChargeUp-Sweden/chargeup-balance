@@ -10,7 +10,20 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import math
 
-from .const import MIN_CURRENT, MODE_NOW, MODE_OFF, MODE_SMART, ST_CHARGING, ST_PAUSED, ST_PLUGGED
+from .const import (
+    MIN_CURRENT,
+    MODE_NOW,
+    MODE_OFF,
+    MODE_SMART,
+    ST_CHARGING,
+    ST_IDLE,
+    ST_PAUSED,
+    ST_PLUGGED,
+    ST_SLEEP,
+)
+
+# Laddarens lägen när ingen bil är inkopplad (samma regel som passloggningen).
+NO_CAR_STATES = (ST_IDLE, ST_SLEEP)
 
 
 @dataclass(frozen=True)
@@ -110,6 +123,10 @@ def decide(i: Inputs) -> Decision:
     if i.phase_currents is None:
         # Utan mätare går det inte att balansera säkert: pausa.
         return Decision(False, "meter_lost", press_stop=charging)
+
+    if i.status in NO_CAR_STATES:
+        # Ingen bil inkopplad: inget att ladda, oavsett läge och pris.
+        return Decision(False, "no_car")
 
     avail = available_current(i.fuse, i.margin, i.phase_currents, i.current_cmd, charging)
     left = hours_left(i.now, i.ready_by)
