@@ -157,7 +157,11 @@ def decide(i: Inputs) -> Decision:
 
 def planned_start(now: datetime, ready_by: str, slots: list[PriceSlot], cheap_share: float,
                   guarantee_hours: float) -> datetime | None:
-    """När Smart-läget börjar ladda nästa gång (första billiga perioden, annars garantin)."""
+    """När Smart-läget börjar ladda nästa gång (första billiga perioden, annars garantin).
+
+    Svaret är alltid en periods början eller garantins början, aldrig "nu" med sekunder,
+    så att sensorn inte skrivs om var 20:e sekund.
+    """
     target = ready_by_datetime(now, ready_by)
     guarantee_at = target - timedelta(hours=guarantee_hours)
     for slot in sorted(slots, key=lambda s: s.start):
@@ -167,6 +171,6 @@ def planned_start(now: datetime, ready_by: str, slots: list[PriceSlot], cheap_sh
         if t >= guarantee_at:
             break
         if price_ok(t, ready_by, slots, cheap_share):
-            return t
-    return max(guarantee_at, now)
+            return slot.start
+    return guarantee_at
 

@@ -59,6 +59,9 @@ UNAVAILABLE_STATES = ("unavailable", "unknown")
 
 # Tidsregler (samma som de beprövade automationerna)
 RECALC_SECONDS = 20
+# Startar inte laddaren efter ett tryck på Ladda (bilen är full eller tar inte emot),
+# trycker vi igen först efter så här lång tid.
+START_RETRY_SECONDS = 15 * 60
 OVERCURRENT_SECONDS = 2
 METER_LOST_STOP_SECONDS = 10
 OFFLINE_ALARM_MINUTES = 2

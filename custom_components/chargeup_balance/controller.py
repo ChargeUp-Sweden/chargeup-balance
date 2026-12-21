@@ -41,7 +41,11 @@ from .const import (
     OFFLINE_ALARM_MINUTES,
     OVERCURRENT_SECONDS,
     RECALC_SECONDS,
+    ST_CHARGING,
     ST_FAULT,
+    ST_IDLE,
+    ST_SLEEP,
+    START_RETRY_SECONDS,
     STARTUP_CHECK_MINUTES,
     UNAVAILABLE_STATES,
 )
@@ -77,6 +81,7 @@ class Controller:
         self.slots: list[PriceSlot] = []
         self.decision: Decision | None = None
         self.last_trip: str | None = None
+        self._start_pressed_at: datetime | None = None
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
         self._timers: dict[str, CALLBACK_TYPE] = {}
@@ -187,11 +192,17 @@ class Controller:
                     await self._press(CONF_CHARGER_STOP)
                 if d.set_current is not None:
                     await self._set_current(d.set_current)
-                if d.press_start:
+                if d.press_start and self._may_press_start():
+                    self._start_pressed_at = dt_util.utcnow()
                     await self._press(CONF_CHARGER_START)
             except Exception:  # noqa: BLE001 - laddaren kan vara borta en stund
                 _LOGGER.warning("Kunde inte styra laddaren", exc_info=True)
         self._notify_listeners()
+
+    def _may_press_start(self) -> bool:
+        """Ladda trycks en gång. Startar inte laddaren, väntar vi innan nästa försök."""
+        last = self._start_pressed_at
+        return last is None or dt_util.utcnow() - last >= timedelta(seconds=START_RETRY_SECONDS)
 
     async def _press(self, key: str) -> None:
         await self.hass.services.async_call(
@@ -210,6 +221,7 @@ class Controller:
         self.hass.async_create_task(self.async_recalc())
 
     async def _options_updated(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self._start_pressed_at = None  # ett nytt val, till exempel Laddar, provar direkt
         await self.async_recalc()
 
     # ---------- planering ----------
@@ -228,6 +240,9 @@ class Controller:
     def _status_changed(self, event: Event) -> None:
         new = event.data.get("new_state")
         state = new.state if new else "unavailable"
+        if state == ST_CHARGING or state in (ST_IDLE, ST_SLEEP):
+            # Laddaren startade, eller bilen kopplades ur: nästa start får tryckas direkt.
+            self._start_pressed_at = None
         if state == ST_FAULT:
             self.hass.async_create_task(self._trip("fault"))
         self._offline_watch("charger", state in UNAVAILABLE_STATES)
