@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 TEXTS = {
     "sv": {
         "overcurrent_title": "⚠️ Laddningen nödstoppad",
-        "overcurrent_msg": "En fas gick över huvudsäkringen ({fuse} A). Laddaren stoppades och strömmen sänktes till 6 A. Faserna: {phases} A.",
+        "overcurrent_msg": "En fas gick över huvudsäkringen ({fuse} A). Laddaren stoppades direkt och startar igen av sig själv när det finns plats, med lägre ström. Faserna: {phases} A.",
         "meter_stop_title": "⚠️ Elmätaren svarar inte",
         "meter_stop_msg": "Husets strömmätning svarar inte, så laddningen är pausad. Utan mätningen går det inte att skydda huvudsäkringen. Laddningen fortsätter när mätaren är tillbaka.",
         "fault_title": "⚠️ Laddaren rapporterar fel",
@@ -19,7 +19,7 @@ TEXTS = {
     },
     "en": {
         "overcurrent_title": "⚠️ Charging emergency stop",
-        "overcurrent_msg": "A phase went above the main fuse ({fuse} A). The charger was stopped and the current lowered to 6 A. Phases: {phases} A.",
+        "overcurrent_msg": "A phase went above the main fuse ({fuse} A). The charger was stopped at once and starts again by itself when there is room, at a lower current. Phases: {phases} A.",
         "meter_stop_title": "⚠️ The electricity meter is not responding",
         "meter_stop_msg": "The house current measurement is not responding, so charging is paused. Without it the main fuse cannot be protected. Charging resumes when the meter is back.",
         "fault_title": "⚠️ The charger reports a fault",

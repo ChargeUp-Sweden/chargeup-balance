@@ -121,8 +121,8 @@ class ChargeUpBalancePanel extends HTMLElement {
         .map(([, name]) => name);
       if (missing.length) {
         this._message("Några kort behöver installeras",
-          `Laddningspanelen visar sina diagram och knappar med kort från Marknadsplatsen. ` +
-          `Det här saknas: ${missing.join(", ")}. Sök fram dem i Marknadsplatsen, installera dem ` +
+          `Laddningspanelen visar sina diagram och knappar med kort från Marketplace. ` +
+          `Det här saknas: ${missing.join(", ")}. Sök fram dem i Marketplace, installera dem ` +
           `och ladda sedan om den här sidan.`);
         return;
       }

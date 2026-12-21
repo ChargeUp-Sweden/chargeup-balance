@@ -36,7 +36,7 @@
       }
     },
     "error": {
-      "phases_count": "Choose one, two or three phases.",
+      "phases_count": "Choose the meter current for each phase, one to three sensors.",
       "max_over_fuse": "Maximum charging current cannot be larger than the main fuse.",
       "margin_too_big": "With that margin less than 6 A is left for the charger.",
       "nordpool_other_area": "Nord Pool is already set to another price area.",

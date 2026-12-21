@@ -8,6 +8,6 @@ ChargeUp Balance innehåller följande material från andra:
 
 Följande används men följer **inte** med i ChargeUp Balance. De installeras separat och har sina egna licenser:
 
-- Mushroom, Bubble Card, Plotly Graph Card, ApexCharts Card och card-mod (installeras från Marknadsplatsen).
+- Mushroom, Bubble Card, Plotly Graph Card, ApexCharts Card och card-mod (installeras från Marketplace).
 - Tuya Local och tinytuya (tinytuya följer med Tuya Local).
 - Nord Pool och HomeWizard (ingår i Home Assistant).

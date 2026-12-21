@@ -36,7 +36,7 @@
       }
     },
     "error": {
-      "phases_count": "Välj en, två eller tre faser.",
+      "phases_count": "Välj elmätarens ström för varje fas, en till tre sensorer.",
       "max_over_fuse": "Högsta laddström kan inte vara större än huvudsäkringen.",
       "margin_too_big": "Med den marginalen blir det mindre än 6 A kvar till laddaren.",
       "nordpool_other_area": "Nord Pool är redan inställt på ett annat elområde.",
