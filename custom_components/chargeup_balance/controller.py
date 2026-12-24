@@ -44,6 +44,8 @@ from .const import (
     ST_CHARGING,
     ST_FAULT,
     ST_IDLE,
+    ST_PAUSED,
+    ST_PLUGGED,
     ST_SLEEP,
     START_RETRY_SECONDS,
     STARTUP_CHECK_MINUTES,
@@ -185,24 +187,33 @@ class Controller:
 
     async def async_recalc(self) -> None:
         async with self._lock:
-            d = decide(self._inputs())
+            inputs = self._inputs()
+            d = decide(inputs)
             self.decision = d
             try:
                 if d.press_stop:
                     await self._press(CONF_CHARGER_STOP)
                 if d.set_current is not None:
                     await self._set_current(d.set_current)
-                if d.press_start and self._may_press_start():
+                if d.press_start and self._may_press_start(inputs.status):
                     self._start_pressed_at = dt_util.utcnow()
                     await self._press(CONF_CHARGER_START)
             except Exception:  # noqa: BLE001 - laddaren kan vara borta en stund
                 _LOGGER.warning("Kunde inte styra laddaren", exc_info=True)
         self._notify_listeners()
 
-    def _may_press_start(self) -> bool:
-        """Ladda trycks en gång. Startar inte laddaren, väntar vi innan nästa försök."""
+    def _may_press_start(self, status: str) -> bool:
+        """Ladda trycks en gång. Bara en pausad laddare behöver ett nytt försök.
+
+        I läget inkopplad står laddaren redan redo och bilen bestämmer: är den full
+        händer inget, och vill den ha mer ström börjar laddningen av sig själv.
+        """
         last = self._start_pressed_at
-        return last is None or dt_util.utcnow() - last >= timedelta(seconds=START_RETRY_SECONDS)
+        if last is None:
+            return True
+        if status == ST_PLUGGED:
+            return False
+        return dt_util.utcnow() - last >= timedelta(seconds=START_RETRY_SECONDS)
 
     async def _press(self, key: str) -> None:
         await self.hass.services.async_call(
@@ -240,8 +251,12 @@ class Controller:
     def _status_changed(self, event: Event) -> None:
         new = event.data.get("new_state")
         state = new.state if new else "unavailable"
-        if state == ST_CHARGING or state in (ST_IDLE, ST_SLEEP):
-            # Laddaren startade, eller bilen kopplades ur: nästa start får tryckas direkt.
+        old = event.data.get("old_state")
+        if state == ST_PLUGGED and old and old.state == ST_CHARGING:
+            # Bilen avslutade själv, laddaren står redo: inget nytt tryck behövs.
+            self._start_pressed_at = dt_util.utcnow()
+        elif state in (ST_CHARGING, ST_PAUSED, ST_IDLE, ST_SLEEP) and not (old and old.state == state):
+            # Laddar, pausad eller urkopplad: nästa start får tryckas direkt.
             self._start_pressed_at = None
         if state == ST_FAULT:
             self.hass.async_create_task(self._trip("fault"))

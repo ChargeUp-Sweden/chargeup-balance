@@ -59,6 +59,7 @@ class SessionTracker:
             "sessions_total": 0, "sessions_month": 0,
             "energy_total": 0.0, "energy_month": 0.0,
             "month": dt_util.now().strftime("%Y-%m"),
+            "last_charger_log": None,  # starttiden på laddarens senast räknade pass
         }
 
     async def async_load(self) -> None:
@@ -126,6 +127,9 @@ class SessionTracker:
             return
         now = dt_util.utcnow().timestamp()
         t = self.data["track"]
+        if self.data["last_charger_log"] is None and to != ST_IDLE:
+            # Första gången: det laddaren redan har i sin logg är ett gammalt pass.
+            self.data["last_charger_log"] = (self._history() or {}).get("t")
         if to == ST_PLUGGED and frm in PLUG_FROM:
             self.data["track"] = {"plugged_at": now, "charge_start": None, "charge_end": None,
                                   "burst_start": None, "charged_sec": 0}
@@ -158,6 +162,14 @@ class SessionTracker:
         plugged = t.get("plugged_at")
         if not plugged and not hist:
             return
+        if hist and hist.get("t"):
+            if hist["t"] == self.data["last_charger_log"]:
+                # Laddades inget ligger förra passets kWh kvar i laddaren. Räkna dem inte igen.
+                hist = None
+                if not plugged:
+                    return
+            else:
+                self.data["last_charger_log"] = hist["t"]
         hist = hist or {"t": "", "s": "--", "e": "--", "d": 0, "c": 0}
         kwh = round(float(hist.get("c", 0)) / 10, 2)
         if plugged:

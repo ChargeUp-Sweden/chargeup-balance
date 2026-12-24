@@ -107,15 +107,30 @@ def _limit_lines(price: str) -> list[dict[str, Any]]:
 JS_AT = ("function at(v,t){ if(!v||!v.xs||!v.xs.length) return null; let lo=0,hi=v.xs.length-1,r=null; "
          "while(lo<=hi){const m=(lo+hi)>>1; if(+v.xs[m]<=+t){r=m;lo=m+1;}else hi=m-1;} "
          "return r===null?null:v.ys[r]; } "
-         "function own(vars,t){ return at(vars.st,t)==='charging' ? (parseFloat(at(vars.cur,t))||0) : 0; } ")
+         # Laddarens uppmätta ström på fas i i rad k av historiken. Laddaren rapporterar en gång
+         # i minuten, så direkt efter start lånas nästa mätning. Saknas mätning: inställd ström.
+         "function amp(vars,i,k){ const s=vars.st, st=s.states[k]; if(!st||st.state!=='charging') return 0; "
+         "const read=r=>{ const m=r&&r.attributes&&r.attributes.metrics, p=m&&m['L'+(i+1)]; return p?p[1]/10:null; }; "
+         "const a=read(st); if(a===null) return parseFloat(at(vars.cur,s.xs[k]))||0; if(a>0) return a; "
+         "for(let j=k+1;j<s.xs.length&&+s.xs[j]-+s.xs[k]<=120000;j++){ "
+         "if(!['charging','plugged_in'].includes(s.states[j].state)) break; const b=read(s.states[j]); if(b>0) return b; } "
+         "return 0; } "
+         # Medelvärdet över samma 5 minuter som elmätarens medelvärde, så att start och stopp
+         # mitt i en period inte hamnar på huset.
+         "function own(vars,i,t){ const s=vars.st; if(!s||!s.xs||!s.xs.length) return 0; "
+         "const a=+t, b=Math.min(a+300000,Date.now()); if(b<=a) return 0; "
+         "let lo=0,hi=s.xs.length-1,k=0; while(lo<=hi){const m=(lo+hi)>>1; if(+s.xs[m]<=a){k=m;lo=m+1;}else hi=m-1;} "
+         "let sum=0; for(;k<s.xs.length&&+s.xs[k]<b;k++){ const from=Math.max(a,+s.xs[k]), "
+         "to=k+1<s.xs.length?Math.min(b,+s.xs[k+1]):b; if(to>from) sum+=amp(vars,i,k)*(to-from); } "
+         "return sum/(b-a); } ")
 
 
 def _sources(phases: list[str], status: str, current: str) -> list[dict[str, Any]]:
-    """Mätarens faser, laddarens status och ström, gömda men lästa av kurvorna."""
+    """Mätarens faser, laddarens status med uppmätt ström och inställd ström, gömda men lästa av kurvorna."""
     return [
         *[_mean(e, f"l{i}", internal=True, filters=[{"store_var": f"l{i}"}])
           for i, e in enumerate(phases)],
-        {"entity": status, "internal": True, "filters": [{"store_var": "st"}]},
+        {"entity": status, "attribute": "metrics", "internal": True, "filters": [{"store_var": "st"}]},
         {"entity": current, "internal": True, "filters": [{"store_var": "cur"}]},
     ]
 
@@ -131,7 +146,7 @@ def _meter_js(i: int) -> str:
 
 
 def _house_js(i: int) -> str:
-    return f"Math.max({_meter_js(i)}-own(vars,t),0)"
+    return f"Math.max({_meter_js(i)}-own(vars,{i},t),0)"
 
 
 def _plotly(entities: list[dict[str, Any]], price: str) -> dict[str, Any]:
